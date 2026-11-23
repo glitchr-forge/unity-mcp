@@ -532,6 +532,11 @@ namespace ForgeMCP.Editor.Services.Transport.Transports
             {
                 // Shutting down.
             }
+            catch (SocketNotOpenException)
+            {
+                // A reply (pong, register) after the socket closed; the closure is reported elsewhere.
+                McpLog.Debug("[WebSocket] Reply dropped: the connection had closed");
+            }
             catch (Exception ex)
             {
                 McpLog.Warn($"[WebSocket] Message handling failed: {ex.Message}");
@@ -782,7 +787,23 @@ namespace ForgeMCP.Editor.Services.Transport.Transports
                 ["result"] = resultToken
             };
 
-            await SendJsonAsync(responsePayload, token).ConfigureAwait(false);
+            try
+            {
+                await SendJsonAsync(responsePayload, token).ConfigureAwait(false);
+            }
+            catch (SocketNotOpenException)
+            {
+                // The connection went while the command ran: a domain reload (often the command's
+                // own doing), a reconnect or a server restart. There is no one left on that socket to
+                // answer, and the server has already failed or retried the call; not a fault here.
+                McpLog.Info($"[WebSocket] Result of '{commandName}' not sent: the connection closed while it ran", always: false);
+            }
+        }
+
+        /// <summary>Send attempted with no open socket (torn down by a reload or a reconnect).</summary>
+        private sealed class SocketNotOpenException : InvalidOperationException
+        {
+            public SocketNotOpenException() : base("WebSocket is not open") { }
         }
 
         private async Task KeepAliveLoopAsync(CancellationToken token)
@@ -843,11 +864,6 @@ namespace ForgeMCP.Editor.Services.Transport.Transports
 
         private async Task SendJsonAsync(JObject payload, CancellationToken token)
         {
-            if (_socket == null)
-            {
-                throw new InvalidOperationException("WebSocket is not initialised");
-            }
-
             string json = payload.ToString(Formatting.None);
             byte[] bytes = Encoding.UTF8.GetBytes(json);
             var buffer = new ArraySegment<byte>(bytes);
@@ -855,12 +871,15 @@ namespace ForgeMCP.Editor.Services.Transport.Transports
             await _sendLock.WaitAsync(token).ConfigureAwait(false);
             try
             {
-                if (_socket.State != WebSocketState.Open)
+                // Read once, under the lock: ForceStop and reconnects null or replace the field from
+                // other threads, so a second read could throw NullReferenceException.
+                ClientWebSocket socket = _socket;
+                if (socket == null || socket.State != WebSocketState.Open)
                 {
-                    throw new InvalidOperationException("WebSocket is not open");
+                    throw new SocketNotOpenException();
                 }
 
-                await _socket.SendAsync(buffer, WebSocketMessageType.Text, true, token).ConfigureAwait(false);
+                await socket.SendAsync(buffer, WebSocketMessageType.Text, true, token).ConfigureAwait(false);
             }
             finally
             {
