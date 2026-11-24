@@ -214,20 +214,23 @@ def _find_unity_pid_by_project_path(project_path: str) -> int | None:
             if "Unity.app/Contents/MacOS/Unity" not in line:
                 continue
 
-            # Check for -projectpath argument
-            if "-projectpath" not in line:
+            # Check for -projectpath argument. Unity takes it in any case: the Hub writes -projectpath, other
+            # launchers -projectPath; a case-sensitive match missed those editors and fell back to another app.
+            lower = line.lower()
+            if "-projectpath" not in lower:
                 continue
 
             if is_full_path:
                 # Exact match for full path
-                if f"-projectpath {project_path}" not in line:
+                if f"-projectpath {project_path}".lower() not in lower:
                     continue
             else:
                 # Match if path ends with project name (e.g., ".../UnityMCPTests")
-                if "-projectpath" in line:
+                if "-projectpath" in lower:
                     # Extract the path after -projectpath
                     try:
-                        parts = line.split("-projectpath", 1)[1].split()[0]
+                        at = lower.index("-projectpath") + len("-projectpath")
+                        parts = line[at:].split()[0]
                         if not parts.endswith(f"/{project_path}") and not parts.endswith(f"\\{project_path}") and parts != project_path:
                             continue
                     except (IndexError, ValueError):
@@ -275,8 +278,10 @@ def _focus_app_macos(
                 # Find specific Unity instance by project path
                 pid = _find_unity_pid_by_project_path(unity_project_path)
                 if pid is None:
-                    logger.warning(f"Could not find Unity PID for project {unity_project_path}, falling back to any Unity")
-                    return _focus_any_unity_macos()
+                    # Not another app in its place: "any Unity" brought Unity Hub (or another project's editor)
+                    # to the front, again and again while a test waited, and an editor of another project opened.
+                    logger.warning(f"Could not find Unity PID for project {unity_project_path}: nothing focused")
+                    return False
 
                 # Two-step activation for full Unity wake-up:
                 # 1. Bring window to front
@@ -346,7 +351,7 @@ def _focus_any_unity_macos() -> bool:
     try:
         script = '''
 tell application "System Events"
-    set unityProc to first process whose name contains "Unity"
+    set unityProc to first process whose name is "Unity"
     set frontmost of unityProc to true
 end tell
 '''

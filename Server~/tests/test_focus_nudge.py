@@ -489,3 +489,33 @@ class TestWindowsFocusRestore:
 
         assert focus.call_args_list[-1].args == ("Original title", None, 123456)
         assert focus.call_count == 2
+
+
+class TestUnityPidByProjectPath:
+    """The editor of a project is found whatever case its -projectpath argument has, and no other is focused in its
+    place: the Hub writes -projectpath, other launchers -projectPath; a case-sensitive match missed the latter and
+    fell back to "any Unity", which brought Unity Hub to the front while a test waited."""
+
+    PS = (
+        "USER   PID %CPU %MEM VSZ RSS TT STAT STARTED TIME COMMAND\n"
+        "me   67594 1.0 1.0 1 1 ?? S 9:00 0:01 /Applications/Unity/Hub/Editor/6000.3.28f1/Unity.app/Contents/MacOS/Unity "
+        "-projectPath /Users/me/Games/Studio/Sim Weaver -logFile x\n"
+        "me   78293 1.0 1.0 1 1 ?? S 9:00 0:01 /Applications/Unity/Hub/Editor/6000.5.2f1/Unity.app/Contents/MacOS/Unity "
+        "-projectpath /Users/me/Games/Studio/Flash Weaver -useHub\n"
+    )
+
+    def _ps(self):
+        return subprocess.CompletedProcess(args=["ps", "aux"], returncode=0, stdout=self.PS, stderr="")
+
+    def test_finds_an_editor_started_with_projectPath(self):
+        with patch("utils.focus_nudge.subprocess.run", return_value=self._ps()):
+            assert focus_nudge._find_unity_pid_by_project_path("/Users/me/Games/Studio/Sim Weaver") == 67594
+            assert focus_nudge._find_unity_pid_by_project_path("/Users/me/Games/Studio/Flash Weaver") == 78293
+
+    def test_a_project_not_running_focuses_nothing(self):
+        with patch("utils.focus_nudge._find_unity_pid_by_project_path", return_value=None), \
+             patch("utils.focus_nudge._focus_any_unity_macos") as any_unity, \
+             patch("utils.focus_nudge.subprocess.run") as run:
+            assert focus_nudge._focus_app_macos("Unity", unity_project_path="/Users/me/Games/Studio/Gone") is False
+            any_unity.assert_not_called()
+            run.assert_not_called()
