@@ -142,19 +142,26 @@ namespace ForgeMCP.Editor.Welcome
         public static string GetLabel => LocalClone != null ? "Link the local copy" : "Add from GitHub";
 
         /// <summary>
-        /// Gets Forge MCP into this project: Packages/io.glitchr.mcp linked to a copy a project beside this one
-        /// hosts (and git-ignored), else the package added from GitHub.
+        /// Gets Forge MCP into this project, once the user has agreed to what it changes: Packages/io.glitchr.mcp
+        /// linked to a copy a project beside this one hosts (and git-ignored), else the package added to the
+        /// project's manifest from GitHub. Nothing happens without that agreement (nor in batch mode, where it
+        /// cannot be asked).
         /// </summary>
         public static void Get()
         {
+            if (UnityEngine.Application.isBatchMode)
+            {
+                Debug.LogWarning("Forge Toolkit: Forge MCP is not added in batch mode (it changes the project's packages; do it from the Welcome page).");
+                return;
+            }
             if (LocalClone != null)
             {
+                if (!EditorUtility.DisplayDialog("Link Forge MCP into this project?",
+                        $"A copy of Forge MCP was found in a project beside this one:\n{LocalClone}\n\nPackages/io.glitchr.mcp will be created as a link to it, and that path added to this project's .gitignore if it has one.",
+                        "Link it", "Cancel"))
+                    return;
                 string link = Path.GetFullPath("Packages/io.glitchr.mcp");
-                if (!Directory.Exists(link) && !File.Exists(link))
-                {
-                    var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("/bin/ln", $"-s \"{LocalClone}\" \"{link}\"") { UseShellExecute = false });
-                    p?.WaitForExit();
-                }
+                if (!Directory.Exists(link) && !File.Exists(link) && !Link(LocalClone, link)) return;
                 const string ignore = "/Packages/io.glitchr.mcp";
                 try
                 {
@@ -165,7 +172,37 @@ namespace ForgeMCP.Editor.Welcome
                 UnityEditor.PackageManager.Client.Resolve();
                 AssetDatabase.Refresh();
             }
-            else UnityEditor.PackageManager.Client.Add(GitUrl);
+            else
+            {
+                if (!EditorUtility.DisplayDialog("Add Forge MCP to this project?",
+                        $"Forge MCP lets AI tools (Claude Code and the like) drive this editor. It is a separate package: Unity will download it from\n{GitUrl}\nand add it to this project's Packages/manifest.json. It can be removed in the Package Manager.",
+                        "Add it", "Cancel"))
+                    return;
+                UnityEditor.PackageManager.Client.Add(GitUrl);
+            }
+        }
+
+        /// <summary>A folder link: a symbolic link on macOS and Linux, a junction on Windows (no administrator
+        /// rights needed). False, with the reason logged, when it could not be made.</summary>
+        static bool Link(string target, string link)
+        {
+            try
+            {
+                bool windows = UnityEngine.Application.platform == RuntimePlatform.WindowsEditor;
+                var start = windows
+                    ? new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"")
+                    : new System.Diagnostics.ProcessStartInfo("/bin/ln", $"-s \"{target}\" \"{link}\"");
+                start.UseShellExecute = false;
+                start.CreateNoWindow = true;
+                using (var p = System.Diagnostics.Process.Start(start))
+                {
+                    p.WaitForExit();
+                    if (p.ExitCode == 0 && Directory.Exists(link)) return true;
+                    Debug.LogWarning($"Forge Toolkit: the link {link} could not be made (exit code {p.ExitCode}).");
+                }
+            }
+            catch (Exception e) { Debug.LogWarning($"Forge Toolkit: the link {link} could not be made: {e.Message}"); }
+            return false;
         }
     }
 }

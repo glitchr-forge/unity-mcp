@@ -8,7 +8,7 @@ namespace ForgeMCP.Editor.Welcome
         public const string Package = "io.glitchr.mcp";
         public const string ToolkitVersion = "0.5.0";
         public const string Features = "welcome";
-        public const string Stamp = "6622c44bf36063e57c1efaab0f5f6f2e";
+        public const string Stamp = "2cdff01dec1b31f0e7a744a4241c2870";
     }
 }
 #endif
