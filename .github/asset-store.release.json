@@ -1,0 +1,38 @@
+{
+  "name": "Forge MCP",
+  "fileName": "ForgeMCP-{version}",
+  "format": "unitypackage",
+  "packages": [
+    {
+      "name": "io.glitchr.mcp",
+      "mode": "obfuscated",
+      "exclude": [
+        "TestProjects~/",
+        "docs~/",
+        "scripts~/",
+        "tools~/",
+        "website~/",
+        "unity-mcp-skill~/",
+        "CustomTools~/",
+        "/AGENTS.md",
+        "/CONTRIBUTING.md",
+        "/CODE_OF_CONDUCT.md",
+        "/SECURITY.md",
+        "/docker-compose.yml",
+        "/mcp_source.py",
+        "/manifest.json",
+        "Server~/build/",
+        "Server~/tests/",
+        "__pycache__/",
+        "*.pyc"
+      ]
+    }
+  ],
+  "exclude": [
+    "*.psd",
+    "/Branding/",
+    "*.release.json"
+  ],
+  "assetStoreNaming": false,
+  "toolkit": "optional"
+}
