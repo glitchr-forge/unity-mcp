@@ -21,8 +21,6 @@ CustomTools/
 scripts/
 tools/
 
-# Claude skill zip (separate distribution)
-claude_skill_unity.zip
 
 # Development batch files
 deploy-dev.bat
@@ -43,7 +41,6 @@ README-zh.md
 
 # GitHub and CI
 .github/
-.claude/
 
 # IDE
 .vscode/

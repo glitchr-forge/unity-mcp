@@ -33,7 +33,7 @@
 
 </div>
 
-<p align="center"><b>Create your Unity apps with LLMs.</b> MCP for Unity bridges AI assistants — Claude, Codex, VS Code, local LLMs, and more — with your Unity Editor via <a href="https://modelcontextprotocol.io/introduction">Model Context Protocol</a>. Give your LLM the tools to manage assets, control scenes, edit scripts, run tests, and automate your game dev workflows.</p>
+<p align="center"><b>Create your Unity apps with LLMs.</b> MCP for Unity bridges MCP clients — Codex, VS Code, local models, and more — with your Unity Editor via <a href="https://modelcontextprotocol.io/introduction">Model Context Protocol</a>. Give your LLM the tools to manage assets, control scenes, edit scripts, run tests, and automate your game dev workflows.</p>
 
 <p align="center">
   <img alt="MCP for Unity building a scene" src="docs~/images/building_scene.gif">
@@ -68,7 +68,7 @@ Control the Unity Editor in natural language from any MCP client — create scen
 
 ## Quickstart
 
-**Requirements:** Unity **2021.3 LTS → 6.x** · Python **3.10+** (via [`uv`](https://docs.astral.sh/uv/)). Works with **any MCP client** — Claude Desktop & Code, Cursor, VS Code, Windsurf, Cline, Gemini CLI, and more.
+**Requirements:** Unity **2021.3 LTS → 6.x** · Python **3.10+** (via [`uv`](https://docs.astral.sh/uv/)). Works with **any MCP client** — Cursor, VS Code, Windsurf, Cline, Gemini CLI, and more.
 
 1. **Install** — Unity → Package Manager → Add from git URL:
    `https://github.com/meiyasan/unity-mcp.git#glitchr` &nbsp;_(this fork; upstream's is `https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main`)_

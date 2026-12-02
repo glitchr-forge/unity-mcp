@@ -15,7 +15,7 @@
   "and see what changed."
  ],
  "packageName": "Forge MCP - AI Assistants for Unity",
- "summaryText": "Forge MCP connects the Unity editor to AI assistants such as Claude Code, Cursor and VS Code: they read the project, run its tools and see what changed.",
+ "summaryText": "Forge MCP connects the Unity editor to MCP clients such as Cursor and VS Code: they read the project, run its tools and see what changed.",
  "background": [
   "#4a4210",
   "#121004"

@@ -1,15 +1,15 @@
 # AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to coding agents working with code in this repository.
 
 ## What This Project Is
 
-**MCP for Unity** is a bridge that lets AI assistants (Claude, Cursor, Windsurf, etc.) control the Unity Editor through the Model Context Protocol (MCP). It enables AI-driven game development workflows - creating GameObjects, editing scripts, managing assets, running tests, and more.
+**MCP for Unity** is a bridge that lets MCP clients (Cursor, Windsurf, etc.) control the Unity Editor through the Model Context Protocol (MCP). It enables AI-driven game development workflows - creating GameObjects, editing scripts, managing assets, running tests, and more.
 
 ## Architecture
 
 ```text
-AI Assistant (Claude/Cursor)
+MCP client (Cursor, Windsurf)
         ↓ MCP Protocol (stdio/HTTP)
 Python Server (Server/src/)
         ↓ WebSocket + HTTP
@@ -188,7 +188,7 @@ Exit codes: `0` pass, `1` blocking-leg regression, `2` bridge unreachable / setu
 1. Set **Server Source Override** in MCP for Unity Advanced Settings to your local `Server/` path
 2. Enable **Dev Mode** checkbox to force fresh installs
 3. Use `mcp_source.py` to switch Unity package sources
-4. Test on Windows and Mac if possible, and multiple clients (Claude Desktop and Claude Code are tricky for configuration as of this writing)
+4. Test on Windows and Mac if possible, and multiple clients
 
 ### Adding a New Tool
 1. Add Python MCP tool in `Server/src/services/tools/manage_<domain>.py` using `@mcp_for_unity_tool`

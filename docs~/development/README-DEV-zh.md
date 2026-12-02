@@ -59,7 +59,7 @@ MCP for Unity 将工具组织为**分组**（Core、VFX & Shaders、Animation、
 1. 切换工具会调用 `ReregisterToolsAsync()`，通过 WebSocket 将更新后的启用工具列表发送到 Python 服务器。
 2. 服务器通过 `mcp.enable()`/`mcp.disable()` 按分组更新内部工具可见性。
 3. 服务器向所有已连接的客户端会话发送 `tools/list_changed` MCP 通知。
-4. 已连接的客户端（Claude Desktop、VS Code 等）自动接收更新后的工具列表。
+4. 已连接的客户端（VS Code 等）自动接收更新后的工具列表。
 
 **Stdio 模式**：
 
