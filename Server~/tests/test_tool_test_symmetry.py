@@ -1,6 +1,6 @@
 """Symmetry guard: every MCP tool module must have test coverage.
 
-Enforces the CLAUDE.md rule that "Every new feature needs tests". A tool module
+Enforces the AGENTS.md rule that "Every new feature needs tests". A tool module
 (any file under ``services/tools/`` that exposes an ``@mcp_for_unity_tool``) is
 considered covered when a ``test_*.py`` file under ``Server/tests/`` references it
 by module name -- a dedicated ``test_<module>.py`` or a characterization test
@@ -66,7 +66,7 @@ def test_every_tool_module_has_test_coverage(module):
         pytest.skip(f"{module} is quarantined in KNOWN_UNTESTED; add a test and remove it")
     assert _is_referenced(module), (
         f"Tool module '{module}' has no test referencing it. Every tool needs a "
-        f"test (CLAUDE.md). Add a Server/tests/test_{module}.py, or -- only if you "
+        f"test (AGENTS.md). Add a Server/tests/test_{module}.py, or -- only if you "
         f"have a justified reason -- add '{module}' to KNOWN_UNTESTED."
     )
 
