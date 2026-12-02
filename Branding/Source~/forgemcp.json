@@ -3,11 +3,11 @@
  "second": "MCP",
  "join": false,
  "tagline": "AI assistants inside Unity",
- "icon": "plug.png",
+ "icon": "Forge_MCP_sprite.png",
  "gradient": [
-  "#ffd23f",
-  "#ff7a1a",
-  "#e0301e"
+  "#fff27a",
+  "#fdce0a",
+  "#fd8d26"
  ],
  "summary": [
   "Connects the Unity editor to AI assistants:",
@@ -17,18 +17,25 @@
  "packageName": "Forge MCP - AI Assistants for Unity",
  "summaryText": "Forge MCP connects the Unity editor to AI assistants such as Claude Code, Cursor and VS Code: they read the project, run its tools and see what changed.",
  "background": [
-  "#5a5e66",
-  "#1c1e22"
+  "#4a4210",
+  "#121004"
  ],
  "file": "Forge MCP",
- "logoScale": 1.1,
+ "logoScale": 1.35,
  "twoLines": false,
  "iconTagline": false,
  "iconBox": [
-  49,
-  66,
+  47,
+  52,
   91
  ],
- "anchorX": 11,
- "iconTwoLines": true
+ "iconTwoLines": true,
+ "pixel": true,
+ "logoGradient": [
+  "#f2b800",
+  "#e09a00",
+  "#d07410"
+ ],
+ "logoWidth": 600,
+ "markHeight": 216
 }
