@@ -1,0 +1,16 @@
+# What a Git install of this package leaves out. Unity packs a Git package as npm does, and npm reads this file
+# instead of .gitignore: .gitignore's "build/" (meant for Python builds) would otherwise empty Editor/Tools/Build
+# and break the package's compile in every project that installs it from Git.
+.worktrees/
+.wt-origin-main/
+__pycache__/
+*.pyc
+.venv
+.env
+.coverage
+.coverage.*
+htmlcov/
+reports/
+Server~/build/
+Server~/dist/
+.DS_Store
