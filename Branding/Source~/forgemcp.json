@@ -25,9 +25,9 @@
  "twoLines": false,
  "iconTagline": false,
  "iconBox": [
-  47,
-  52,
-  91
+  49,
+  64,
+  93
  ],
  "iconTwoLines": true,
  "pixel": true,
@@ -37,5 +37,6 @@
   "#d07410"
  ],
  "logoWidth": 600,
- "markHeight": 216
+ "markHeight": 216,
+ "iconMark": "Forge_MCP_icon.png"
 }
